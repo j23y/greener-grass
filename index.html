@@ -903,15 +903,15 @@ function ask() {
   } else if (q.type === 'salary') {
     const o = el('div', 'opts sal');
     for (const s of [20000, 40000, 60000, 80000, 100000, 120000, 140000, 160000]) { const b = el('button', 'opt', '$' + s / 1000 + 'k'); b.type = 'button'; b.setAttribute('aria-pressed', on('salary', s)); b.addEventListener('click', () => pick('salary', s)); o.append(b); }
-    const ln = el('div', 'line'), lab = el('label', '', 'Or type it: '), inp = el('input'); numBox(inp); inp.className = 'num'; inp.id = 'sal'; lab.htmlFor = 'sal';
+    const ln = el('div', 'line'), lab = el('label', '', 'Or type it: '), inp = el('input'); numBox(inp); inp.className = 'num'; inp.id = 'sal'; inp.placeholder = '$75,000'; lab.htmlFor = 'sal';
     if (S.ans.salary) inp.value = comma(S.a.salary);
     const go = el('button', 'go', 'NEXT'); go.type = 'button';
-    const ok = () => { const v = numVal(inp.value); if (isFinite(v) && v >= 0) pick('salary', Math.round(v)); else { $('hint').textContent = 'Type a yearly salary.'; inp.focus(); } };
+    const ok = () => { const v = numVal(inp.value); if (isFinite(v) && (v === 0 || v >= 1000)) pick('salary', Math.round(v)); else { $('hint').textContent = 'Type the full yearly amount, like 75,000.'; inp.focus(); } };
     go.addEventListener('click', ok); inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') ok(); });
     ln.append(lab, inp, go); body.append(o, ln);
   } else if (q.type === 'household') {
     const o = el('div', 'opts'), b = el('button', 'opt', 'Only my income: ' + money(S.a.salary)); b.type = 'button'; b.setAttribute('aria-pressed', S.ans.hh && S.a.hh === S.a.salary); b.addEventListener('click', () => pick('hh', S.a.salary)); o.append(b);
-    const ln = el('div', 'line'), lab = el('label', '', 'Or type the total: '), inp = el('input'); numBox(inp); inp.className = 'num'; inp.id = 'hhin'; lab.htmlFor = 'hhin';
+    const ln = el('div', 'line'), lab = el('label', '', 'Or type the total: '), inp = el('input'); numBox(inp); inp.className = 'num'; inp.id = 'hhin'; inp.placeholder = '$120,000'; lab.htmlFor = 'hhin';
     if (S.ans.hh && S.a.hh !== S.a.salary) inp.value = comma(S.a.hh);
     const go = el('button', 'go', 'NEXT'); go.type = 'button';
     const ok = () => { const v = numVal(inp.value); if (isFinite(v) && v >= S.a.salary) pick('hh', Math.round(v)); else { $('hint').textContent = 'Type a yearly total of at least ' + money(S.a.salary) + ', your own pay included.'; inp.focus(); } };
@@ -948,7 +948,8 @@ function ask() {
 const numVal = (s) => { const d = String(s).replace(/[^0-9.]/g, ''); return d === '' ? NaN : +d; };
 const comma = (n) => Math.round(n).toLocaleString('en-US');
 function numBox(inp) { inp.type = 'text'; inp.inputMode = 'numeric'; inp.autocomplete = 'off';
-  inp.addEventListener('focus', () => { const v = numVal(inp.value); inp.value = isFinite(v) ? String(Math.round(v)) : ''; });
+  inp.addEventListener('input', () => { const p = inp.selectionStart == null ? inp.value.length : inp.selectionStart, dl = inp.value.slice(0, p).replace(/[^0-9]/g, '').length, d = inp.value.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '');
+    inp.value = d ? comma(+d) : ''; let q = 0, n = 0; while (q < inp.value.length && n < dl) { if (/\d/.test(inp.value[q])) n++; q++; } try { inp.setSelectionRange(q, q); } catch (e) {} });
   inp.addEventListener('blur', () => { const v = numVal(inp.value); if (isFinite(v)) inp.value = comma(v); }); }
 function line(box, a, b, cls) { const l = el('div', 'ln' + (cls ? ' ' + cls : '')); l.append(el('span', '', a), el('span', '', b)); box.append(l); }
 function eline(box, label, key, val, cls, city) {
@@ -1010,7 +1011,7 @@ function answers() {
     if (q.type === 'avatar') w = choose('avatar', CHARS.map((c, i) => [i, c.n.charAt(0) + c.n.slice(1).toLowerCase()]), v, lab);
     else if (q.type === 'home') w = choose('home', [[null, 'Somewhere not on the list']].concat(BASE.map((c) => c.city).sort().map((c) => [c, c])), v || null, lab);
     else if (q.type === 'industry') w = choose('industry', INDUSTRY, v, lab);
-    else if (q.type === 'salary') w = typed('salary', money(v), lab, (n) => { if (!(n >= 0)) return null; const was = S.a.salary, solo = S.a.hh === was; S.a.hh = solo ? n : Math.max(S.a.hh || 0, n); set('salary', n); return n; });
+    else if (q.type === 'salary') w = typed('salary', money(v), lab, (n) => { if (!(n === 0 || n >= 1000)) return null; const was = S.a.salary, solo = S.a.hh === was; S.a.hh = solo ? n : Math.max(S.a.hh || 0, n); set('salary', n); return n; });
     else if (q.type === 'household') w = typed('hh', v && v !== S.a.salary ? money(v) : 'Only my income', lab, (n) => { set('hh', Math.max(S.a.salary, n || 0)); return 0; });
     else if (q.opts) w = choose(q.id, q.opts.map((o) => [o[0], String(o[1]).replace(/^\d+\.\s*/, '')]), v, lab);
     if (!w) continue;
