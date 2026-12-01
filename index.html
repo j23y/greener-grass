@@ -534,7 +534,7 @@ function compute() {
     const pen = r.short ? Math.min(30, 30 * r.short / a.save) : r.deficit ? Math.min(30, 30 * r.deficit / (.1 * r.salary)) : 0;
     r.career = CAR[i]; r.carPts = (CAR[i] - 50) / (a.job === 'find' ? 10 : 20);
     r.polPen = a.pol && Math.sign(c.pol) !== Math.sign(a.pol) ? POLPEN[Math.abs(a.pol)] : 0;
-    r.f = f; r.score = Math.max(0, Math.min(100, (w ? sum / w : 0) + words - pen - r.carPen - r.sizePen + r.carPts - r.polPen + (['Tallahassee', 'Philadelphia', '', 'Seattle', 'Philadelphia', 'New York'][a.avatar] === c.city ? .3 : 0)));
+    r.f = f; r.score = Math.max(0, Math.min(100, (w ? sum / w : 0) + words - pen - r.carPen - r.sizePen + r.carPts - r.polPen + (['Tallahassee', 'Philadelphia', 'St. Louis', 'Seattle', 'Philadelphia', 'New York'][a.avatar] === c.city ? .3 : 0)));
   });
   rows.W = W;
   rows.sort((p, q) => q.score - p.score);
